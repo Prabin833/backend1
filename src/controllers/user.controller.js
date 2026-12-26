@@ -42,7 +42,7 @@ const registerUser = asyncHandler(async (req, res) => {
   // console.log("email : ", email);
 
   if (
-    [fullName, email, username, password].some((field) => field?.trim() === "")
+    [fullName, email, username, password].some((field) => !field?.trim())
   ) {
     throw new ApiError(400, "All fields are required");
   }
@@ -238,6 +238,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
 const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
+
+   if (!newPassword?.trim()) {
+    throw new ApiError(400, "New password is required");
+  }
 
   const user = await User.findById(req.user?._id);
   const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);

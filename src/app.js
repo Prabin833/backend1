@@ -17,9 +17,20 @@ app.use(cookieParser())
 
 //routes import
 import userRouter from './routes/user.routes.js'
+import videoRouter from "./routes/video.routes.js";
 
 //routes declaration 
 app.use("/api/v1/users", userRouter)
+app.use("/api/v1/videos", videoRouter);
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  const status = err.statusCode || 500
+  res.status(status).json({
+    success: false,
+    message: status === 500 ? "Something went wrong" : err.message,
+  })
+})
 
 //http://localhost:8000/api/v1/users/register
 export {app}
