@@ -34,9 +34,16 @@ const publishVideo = asyncHandler(async (req, res) => {
 });
 
 const getAllVideos = asyncHandler(async (req, res) => {
-  const videos = await Video.find({ isPublished: true })
+  const filter = { isPublished: true };
+
+  if (req.query.owner && mongoose.isValidObjectId(req.query.owner)) {
+    filter.owner = req.query.owner;
+  }
+
+  const videos = await Video.find(filter)
     .sort({ createdAt: -1 })
     .populate("owner", ownerFields);
+
   return res.status(200).json(new ApiResponse(200, videos, "Videos fetched"));
 });
 
